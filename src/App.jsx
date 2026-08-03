@@ -13,6 +13,13 @@ import Games from './components/sections/Games'
 import Tournaments from './components/sections/Tournaments'
 import Streamers from './components/sections/Streamers'
 import Contact from './components/sections/Contact'
+import Help from './pages/Help'
+import Community from './pages/Community'
+import Status from './pages/Status'
+import PrivacyPolicy from './pages/PrivacyPolicy'
+import TermsOfService from './pages/TermsOfService'
+import CookiePolicy from './pages/CookiePolicy'
+import Sitemap from './pages/Sitemap'
 
 // UI Components
 import CustomCursor from './components/ui/CustomCursor'
@@ -34,6 +41,13 @@ function App() {
           <Route path="/tournaments" element={<Tournaments />} />
           <Route path="/streamers" element={<Streamers />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/help" element={<Help />} />
+          <Route path="/community" element={<Community />} />
+          <Route path="/status" element={<Status />} />
+          <Route path="/privacy" element={<PrivacyPolicy />} />
+          <Route path="/terms" element={<TermsOfService />} />
+          <Route path="/cookies" element={<CookiePolicy />} />
+          <Route path="/sitemap" element={<Sitemap />} />
         </Routes>
         <Footer />
       </div>

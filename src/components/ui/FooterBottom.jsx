@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { LEGAL_LINKS } from '../../constants/footerLinks';
 
 const FooterBottom = () => {
@@ -10,13 +11,13 @@ const FooterBottom = () => {
           </p>
           <div className="flex gap-6 text-light/60 text-sm font-montserrat order-1 md:order-2 mb-4 md:mb-0 flex-wrap justify-center">
             {LEGAL_LINKS.map((link) => (
-              <a 
+              <Link 
                 key={link.name}
-                href={link.url}
+                to={link.url}
                 className="hover:text-primary transition-all duration-300 hover:-translate-y-px"
               >
                 {link.name}
-              </a>
+              </Link>
             ))}
           </div>
         </div>
