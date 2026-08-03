@@ -54,7 +54,7 @@ const NavLinks = ({ links, activeLink, onNavClick, mobile = false }) => {
           
           {/* Active Indicator */}
           {activeLink === link.href && (
-            <div className="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-1 h-1 bg-primary rounded-full"></div>
+            <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 w-1 h-1 bg-primary rounded-full"></div>
           )}
           
           {/* Hover Glow Effect */}
