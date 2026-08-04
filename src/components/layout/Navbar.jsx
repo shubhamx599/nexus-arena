@@ -1,7 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useLocation } from "react-router-dom";
-import { useGoogleLogin } from "@react-oauth/google";
+import { useLocation, Link } from "react-router-dom";
 
 // Hooks
 import { useScrollDetection } from "../../hooks/useScrollDetection";
@@ -44,10 +43,20 @@ const Navbar = () => {
 
   useEffect(() => {
     // Check local storage for user on mount
-    const savedUser = localStorage.getItem('user');
-    if (savedUser) {
-      setUser(JSON.parse(savedUser));
-    }
+    const checkUser = () => {
+      const savedUser = localStorage.getItem('user');
+      if (savedUser) {
+        setUser(JSON.parse(savedUser));
+      } else {
+        setUser(null);
+      }
+    };
+    
+    checkUser();
+    
+    // Listen for storage events (e.g. login from SignIn page)
+    window.addEventListener('storage', checkUser);
+    return () => window.removeEventListener('storage', checkUser);
   }, []);
 
   // Handlers
@@ -60,35 +69,6 @@ const Navbar = () => {
     localStorage.removeItem('user');
     setUser(null);
   };
-
-  const login = useGoogleLogin({
-    onSuccess: async (tokenResponse) => {
-      try {
-        const res = await fetch('http://localhost:5000/api/auth/google', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ access_token: tokenResponse.access_token }),
-        });
-
-        const data = await res.json();
-        
-        if (data.success) {
-          localStorage.setItem('token', data.token);
-          localStorage.setItem('user', JSON.stringify(data.user));
-          setUser(data.user);
-        } else {
-          console.error("Login failed on server");
-        }
-      } catch (error) {
-        console.error("Error during authentication:", error);
-      }
-    },
-    onError: () => {
-      console.log('Login Failed');
-    },
-  });
 
   return (
     <>
@@ -140,11 +120,11 @@ const Navbar = () => {
                   </button>
                 </div>
               ) : (
-                <button onClick={() => login()} className="relative px-6 py-3 bg-linear-to-r from-primary to-secondary text-darker font-bold rounded-xl font-orbitron text-sm hover:scale-105 transition-all duration-300 gaming-btn overflow-hidden group">
+                <Link to="/signin" className="relative px-6 py-3 bg-linear-to-r from-primary to-secondary text-darker font-bold rounded-xl font-orbitron text-sm hover:scale-105 transition-all duration-300 gaming-btn overflow-hidden group">
                   <span className="relative z-10">SIGN IN</span>
                   <div className="absolute inset-0 bg-linear-to-r from-secondary to-primary opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                   <div className="absolute -inset-1 bg-primary/20 rounded-xl blur opacity-0 group-hover:opacity-100 transition-all duration-500"></div>
-                </button>
+                </Link>
               )}
             </div>
 

@@ -20,6 +20,7 @@ import PrivacyPolicy from './pages/PrivacyPolicy'
 import TermsOfService from './pages/TermsOfService'
 import CookiePolicy from './pages/CookiePolicy'
 import Sitemap from './pages/Sitemap'
+import SignIn from './pages/SignIn'
 
 // UI Components
 import CustomCursor from './components/ui/CustomCursor'
@@ -48,6 +49,7 @@ function App() {
           <Route path="/terms" element={<TermsOfService />} />
           <Route path="/cookies" element={<CookiePolicy />} />
           <Route path="/sitemap" element={<Sitemap />} />
+          <Route path="/signin" element={<SignIn />} />
         </Routes>
         <Footer />
       </div>
