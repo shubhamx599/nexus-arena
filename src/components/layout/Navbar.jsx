@@ -16,6 +16,7 @@ import MobileMenu from "../ui/MobileMenu";
 import NavLinks from "../ui/NavLinks";
 import SearchButton from "../ui/SearchButton";
 import MenuToggleButton from "../ui/MenuToggleButton";
+import ProfileDropdown from "../ui/ProfileDropdown";
 
 const Navbar = () => {
   const location = useLocation();
@@ -113,12 +114,7 @@ const Navbar = () => {
 
               {/* Sign In Button / User Profile */}
               {user ? (
-                <div className="flex items-center gap-3">
-                  <img src={user.avatarUrl} alt="Avatar" className="w-10 h-10 rounded-full border border-primary/30" />
-                  <button onClick={handleLogout} className="text-sm font-orbitron text-gray-400 hover:text-red-400 transition-colors">
-                    LOGOUT
-                  </button>
-                </div>
+                <ProfileDropdown user={user} onLogout={handleLogout} />
               ) : (
                 <Link to="/signin" className="relative px-6 py-3 bg-linear-to-r from-primary to-secondary text-darker font-bold rounded-xl font-orbitron text-sm hover:scale-105 transition-all duration-300 gaming-btn overflow-hidden group">
                   <span className="relative z-10">SIGN IN</span>

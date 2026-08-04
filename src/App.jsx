@@ -21,6 +21,8 @@ import TermsOfService from './pages/TermsOfService'
 import CookiePolicy from './pages/CookiePolicy'
 import Sitemap from './pages/Sitemap'
 import SignIn from './pages/SignIn'
+import Dashboard from './pages/Dashboard'
+import Profile from './pages/Profile'
 
 // UI Components
 import CustomCursor from './components/ui/CustomCursor'
@@ -57,6 +59,11 @@ function App() {
             <Route path="/tournaments" element={<Tournaments />} />
             <Route path="/streamers" element={<Streamers />} />
             <Route path="/contact" element={<Contact />} />
+            
+            {/* Authenticated Routes */}
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/profile" element={<Profile />} />
+
             <Route path="/help" element={<Help />} />
             <Route path="/community" element={<Community />} />
             <Route path="/status" element={<Status />} />
