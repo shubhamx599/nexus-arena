@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { useNavigate, Navigate } from 'react-router-dom';
+import { useNavigate, Navigate, Link } from 'react-router-dom';
 import { useGoogleLogin } from '@react-oauth/google';
+import { RiArrowLeftSLine } from '@remixicon/react';
 
 const SignIn = () => {
   const navigate = useNavigate();
@@ -55,6 +56,17 @@ const SignIn = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center pt-20 pb-10 px-4 relative overflow-hidden">
+      {/* Back Button */}
+      <Link 
+        to="/" 
+        className="absolute top-6 left-6 sm:top-10 sm:left-10 z-50 flex items-center gap-2 text-gray-400 hover:text-primary transition-colors font-orbitron group"
+      >
+        <div className="w-10 h-10 rounded-full bg-darker/80 border border-primary/20 flex items-center justify-center group-hover:border-primary/50 group-hover:bg-primary/10 transition-all">
+          <RiArrowLeftSLine className="w-6 h-6" />
+        </div>
+        <span className="hidden sm:block text-sm tracking-wider">RETURN TO ARENA</span>
+      </Link>
+
       {/* Background Animated Gradients */}
       <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/20 rounded-full blur-[120px] mix-blend-screen pointer-events-none"></div>
       <div className="absolute bottom-1/4 right-1/4 w-[30rem] h-[30rem] bg-secondary/10 rounded-full blur-[150px] mix-blend-screen pointer-events-none"></div>
