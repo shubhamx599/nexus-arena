@@ -54,8 +54,8 @@ const ProfileDropdown = ({ user, onLogout }) => {
               
               {/* User Info Header */}
               <div className="p-4 border-b border-gray-700/50 bg-dark/50">
-                <p className="font-orbitron font-bold text-white truncate">{user.name}</p>
-                <p className="text-xs text-gray-400 font-sans truncate">{user.email}</p>
+                <p className="font-orbitron font-bold text-white truncate text-primary">{user.username || user.name}</p>
+                <p className="text-xs text-gray-400 font-sans truncate mt-1">{user.email}</p>
               </div>
 
               {/* Links */}

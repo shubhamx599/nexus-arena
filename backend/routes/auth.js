@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const auth = require('../middleware/auth');
 
 router.post('/google', async (req, res) => {
   const { access_token } = req.body;
@@ -26,10 +27,14 @@ router.post('/google', async (req, res) => {
 
     if (!user) {
       // Create new user if they don't exist
+      const randomNum = Math.floor(10000 + Math.random() * 90000);
+      const username = `Gamer_${randomNum}`;
+      
       user = new User({
         googleId,
         email,
         name,
+        username,
         avatarUrl
       });
       await user.save();
@@ -37,6 +42,12 @@ router.post('/google', async (req, res) => {
       // Optional: Update avatar or name if they changed on Google
       user.name = name;
       user.avatarUrl = avatarUrl;
+      
+      // Handle legacy users who don't have a username yet
+      if (!user.username) {
+        const randomNum = Math.floor(10000 + Math.random() * 90000);
+        user.username = `Gamer_${randomNum}`;
+      }
       await user.save();
     }
 
@@ -54,6 +65,7 @@ router.post('/google', async (req, res) => {
       user: {
         id: user._id,
         name: user.name,
+        username: user.username,
         email: user.email,
         avatarUrl: user.avatarUrl,
         role: user.role
@@ -63,6 +75,46 @@ router.post('/google', async (req, res) => {
   } catch (error) {
     console.error("Google Auth Error:", error);
     res.status(401).json({ success: false, message: 'Invalid Google Token' });
+  }
+});
+
+// @route   PUT /api/auth/profile
+// @desc    Update user profile (e.g. username)
+// @access  Private
+router.put('/profile', auth, async (req, res) => {
+  const { username } = req.body;
+
+  try {
+    const user = await User.findById(req.user.userId);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    if (username) {
+      // Check if username is taken by another user
+      const existingUser = await User.findOne({ username });
+      if (existingUser && existingUser._id.toString() !== user._id.toString()) {
+        return res.status(400).json({ success: false, message: 'Username is already taken' });
+      }
+      user.username = username;
+    }
+
+    await user.save();
+
+    res.status(200).json({
+      success: true,
+      user: {
+        id: user._id,
+        name: user.name,
+        username: user.username,
+        email: user.email,
+        avatarUrl: user.avatarUrl,
+        role: user.role
+      }
+    });
+  } catch (error) {
+    console.error("Profile Update Error:", error);
+    res.status(500).json({ success: false, message: 'Server Error' });
   }
 });
 
