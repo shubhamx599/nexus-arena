@@ -10,7 +10,10 @@ import {
   RiFireLine,
   RiInstagramLine,
   RiYoutubeLine,
-  RiFacebookCircleLine
+  RiFacebookCircleLine,
+  RiTwitterXLine,
+  RiShieldCheckLine,
+  RiCalendarLine
 } from '@remixicon/react';
 
 const PublicProfile = () => {
