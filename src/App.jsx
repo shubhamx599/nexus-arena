@@ -21,6 +21,7 @@ import TermsOfService from './pages/TermsOfService'
 import CookiePolicy from './pages/CookiePolicy'
 import Sitemap from './pages/Sitemap'
 import SignIn from './pages/SignIn'
+import SignUp from './pages/SignUp'
 import Dashboard from './pages/Dashboard'
 import Settings from './pages/Settings'
 import PublicProfile from './pages/PublicProfile'
@@ -79,6 +80,7 @@ function App() {
 
           {/* Standalone Route without Navbar and Footer */}
           <Route path="/signin" element={<SignIn />} />
+          <Route path="/signup" element={<SignUp />} />
         </Routes>
       </div>
     </Router>

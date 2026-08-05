@@ -11,6 +11,8 @@ const SignIn = () => {
   const dispatch = useDispatch();
   const [error, setError] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   
   // If user is already logged in, redirect them
   const { isAuthenticated } = useSelector((state) => state.auth);
@@ -51,6 +53,39 @@ const SignIn = () => {
       setIsLoading(false);
     },
   });
+
+  const handleEmailLogin = async (e) => {
+    e.preventDefault();
+    if (!email || !password) {
+      setError('Please fill in both email and password.');
+      return;
+    }
+
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const res = await fetch('http://localhost:5000/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await res.json();
+      
+      if (data.success) {
+        dispatch(loginAction({ user: data.user, token: data.token }));
+        navigate('/');
+      } else {
+        setError(data.message || 'Invalid credentials');
+        setIsLoading(false);
+      }
+    } catch (err) {
+      console.error('Error during login:', err);
+      setError('Network error. Please try again.');
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div className="min-h-screen flex items-center justify-center pt-20 pb-10 px-4 relative overflow-hidden">
@@ -148,8 +183,45 @@ const SignIn = () => {
                   <div className="w-full border-t border-gray-700/50"></div>
                 </div>
                 <div className="relative flex justify-center text-sm">
-                  <span className="px-2 bg-darker/90 text-gray-500 font-sans">Level up your experience</span>
+                  <span className="px-2 bg-darker/90 text-gray-500 font-sans">Or continue with email</span>
                 </div>
+              </div>
+
+              <form onSubmit={handleEmailLogin} className="space-y-4">
+                <div>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Email Address"
+                    className="w-full bg-[#0a0a14] border border-gray-700 rounded p-3 text-white font-sans focus:outline-none focus:border-[#00ff88] transition-all"
+                  />
+                </div>
+                <div>
+                  <input
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Password"
+                    className="w-full bg-[#0a0a14] border border-gray-700 rounded p-3 text-white font-sans focus:outline-none focus:border-[#00ff88] transition-all"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="w-full px-6 py-3 bg-[#00ff88] text-black font-bold font-orbitron rounded hover:bg-[#00ff88]/80 transition-colors disabled:opacity-50"
+                >
+                  {isLoading ? 'SIGNING IN...' : 'SIGN IN'}
+                </button>
+              </form>
+
+              <div className="text-center mt-4">
+                <p className="text-gray-400 font-sans text-sm">
+                  Don't have an account?{' '}
+                  <Link to="/signup" className="text-primary hover:underline font-bold">
+                    Sign Up
+                  </Link>
+                </p>
               </div>
             </div>
 
