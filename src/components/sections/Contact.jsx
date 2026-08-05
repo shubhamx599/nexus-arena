@@ -87,7 +87,7 @@ const Contact = () => {
                     Call Us
                   </h4>
                   <p className="text-light/80 font-montserrat">
-                    +1 (555) 123-4567
+                    +91 1234567890
                   </p>
                   <p className="text-light/60 text-sm font-montserrat">
                     Mon-Fri from 8am to 6pm
