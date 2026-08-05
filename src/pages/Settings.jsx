@@ -7,7 +7,11 @@ import {
   RiNotification3Line, 
   RiLogoutBoxLine, 
   RiDeleteBin6Line, 
-  RiEdit2Line 
+  RiEdit2Line,
+  RiLinksLine,
+  RiDiscordLine,
+  RiTwitchLine,
+  RiTwitterXLine
 } from '@remixicon/react';
 
 // Custom Toggle Component
@@ -54,9 +58,11 @@ const Settings = () => {
     showOnlineStatus: true,
     emailNotifications: true
   });
+  const [socials, setSocials] = useState(user.socialLinks || { discord: '', twitch: '', twitter: '' });
   const [loading, setLoading] = useState(true);
   const [bioSaving, setBioSaving] = useState(false);
   const [usernameSaving, setUsernameSaving] = useState(false);
+  const [socialsSaving, setSocialsSaving] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
 
   useEffect(() => {
@@ -73,6 +79,7 @@ const Settings = () => {
           setUserData(data);
           setBio(data.bio || '');
           setUsername(data.username || '');
+          setSocials(data.socialLinks || { discord: '', twitch: '', twitter: '' });
           if (data.settings) {
             setSettings({
               publicProfile: data.settings.publicProfile !== false,
@@ -160,6 +167,38 @@ const Settings = () => {
       setMessage({ type: 'error', text: 'An error occurred.' });
     } finally {
       setBioSaving(false);
+      setTimeout(() => setMessage({ type: '', text: '' }), 3000);
+    }
+  };
+
+  const handleSocialsSave = async () => {
+    setSocialsSaving(true);
+    setMessage({ type: '', text: '' });
+    
+    try {
+      const response = await fetch('http://localhost:5000/api/auth/profile', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-auth-token': token
+        },
+        body: JSON.stringify({ socialLinks: socials })
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        const updatedUser = { ...userData, socialLinks: data.user.socialLinks };
+        localStorage.setItem('user', JSON.stringify(updatedUser));
+        window.dispatchEvent(new Event('storage'));
+        setMessage({ type: 'success', text: 'Social links updated successfully.' });
+      } else {
+        setMessage({ type: 'error', text: 'Failed to update socials.' });
+      }
+    } catch (error) {
+      console.error('Error saving socials:', error);
+      setMessage({ type: 'error', text: 'An error occurred.' });
+    } finally {
+      setSocialsSaving(false);
       setTimeout(() => setMessage({ type: '', text: '' }), 3000);
     }
   };
@@ -291,6 +330,64 @@ const Settings = () => {
                   {message.text}
                 </p>
               )}
+            </div>
+          </div>
+        </div>
+
+        {/* Social Links */}
+        <div className={cardClass}>
+          <div className="flex items-center gap-2 mb-6">
+            <RiLinksLine className="text-[#00ff88]" />
+            <h2 className="text-xl font-orbitron font-bold text-white">Social Links</h2>
+          </div>
+          
+          <div className="space-y-4">
+            <div>
+              <label className="flex items-center gap-2 text-sm font-semibold text-gray-300 mb-2">
+                <RiDiscordLine size={16} className="text-[#5865F2]" /> Discord
+              </label>
+              <input
+                type="text"
+                value={socials.discord}
+                onChange={(e) => setSocials({ ...socials, discord: e.target.value })}
+                className="w-full bg-[#0a0a14] border border-gray-700 rounded p-3 text-white focus:border-[#00ff88] focus:outline-none transition-colors"
+                placeholder="Username#0000"
+              />
+            </div>
+            <div>
+              <label className="flex items-center gap-2 text-sm font-semibold text-gray-300 mb-2">
+                <RiTwitchLine size={16} className="text-[#9146FF]" /> Twitch
+              </label>
+              <input
+                type="text"
+                value={socials.twitch}
+                onChange={(e) => setSocials({ ...socials, twitch: e.target.value })}
+                className="w-full bg-[#0a0a14] border border-gray-700 rounded p-3 text-white focus:border-[#00ff88] focus:outline-none transition-colors"
+                placeholder="Channel URL or Username"
+              />
+            </div>
+            <div>
+              <label className="flex items-center gap-2 text-sm font-semibold text-gray-300 mb-2">
+                <RiTwitterXLine size={16} className="text-white" /> X (Twitter)
+              </label>
+              <input
+                type="text"
+                value={socials.twitter}
+                onChange={(e) => setSocials({ ...socials, twitter: e.target.value })}
+                className="w-full bg-[#0a0a14] border border-gray-700 rounded p-3 text-white focus:border-[#00ff88] focus:outline-none transition-colors"
+                placeholder="@username"
+              />
+            </div>
+            
+            <div className="flex justify-between items-center mt-4">
+              <span className="text-xs text-gray-500">Only visible if Public Profile is enabled</span>
+              <button
+                onClick={handleSocialsSave}
+                disabled={socialsSaving}
+                className="px-6 py-2 bg-[#00ff88] text-black font-bold rounded hover:bg-[#00ff88]/80 transition-colors disabled:opacity-50"
+              >
+                {socialsSaving ? 'Saving...' : 'Save Socials'}
+              </button>
             </div>
           </div>
         </div>
