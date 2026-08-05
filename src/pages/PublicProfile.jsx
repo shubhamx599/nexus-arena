@@ -8,7 +8,11 @@ import {
   RiCalendarLine,
   RiShieldCheckLine,
   RiArrowLeftLine,
-  RiUser3Fill
+  RiUser3Fill,
+  RiGamepadLine,
+  RiTrophyLine,
+  RiSwordLine,
+  RiFireLine
 } from '@remixicon/react';
 
 const PublicProfile = () => {
@@ -77,6 +81,19 @@ const PublicProfile = () => {
     visible: { opacity: 1, y: 0 }
   };
 
+  // Mock Data for a populated feel
+  const mockStats = [
+    { label: 'Games Played', value: '342', icon: <RiGamepadLine className="text-primary w-6 h-6" /> },
+    { label: 'Win Rate', value: '68%', icon: <RiTrophyLine className="text-secondary w-6 h-6" /> },
+    { label: 'Current Streak', value: '5 Wins', icon: <RiFireLine className="text-yellow-500 w-6 h-6" /> },
+  ];
+
+  const mockMatches = [
+    { game: 'Valorant', result: 'VICTORY', score: '13 - 10', date: '2 hours ago', color: 'text-[#00ff88]' },
+    { game: 'Apex Legends', result: '2ND PLACE', score: '5 Kills', date: '5 hours ago', color: 'text-yellow-400' },
+    { game: 'Valorant', result: 'DEFEAT', score: '9 - 13', date: '1 day ago', color: 'text-[#ff0080]' },
+  ];
+
   return (
     <div className="pt-32 pb-20 container min-h-screen">
       <motion.div
@@ -140,29 +157,87 @@ const PublicProfile = () => {
           </div>
         </motion.div>
 
-        {/* ═══ Social Links (Only if profile is public & links exist) ═══ */}
-        {hasSocials && (
-          <motion.div variants={itemVariants} className="gaming-card p-0.5 rounded-2xl">
-            <div className="bg-darker/90 backdrop-blur-3xl p-6 rounded-2xl">
-              <h3 className="font-orbitron font-bold text-sm tracking-wider text-gray-400 mb-4">SOCIALS</h3>
-              <div className="space-y-3">
-                {[
-                  { icon: <RiDiscordLine className="w-5 h-5 text-[#5865F2]" />, label: 'Discord', value: socials.discord },
-                  { icon: <RiTwitchLine className="w-5 h-5 text-[#9146FF]" />, label: 'Twitch', value: socials.twitch },
-                  { icon: <RiTwitterXLine className="w-5 h-5 text-white" />, label: 'X (Twitter)', value: socials.twitter },
-                ].filter(s => s.value).map((s) => (
-                  <div key={s.label} className="flex items-center gap-3 bg-dark/30 p-3 rounded-lg">
-                    {s.icon}
+        {/* ═══ Stats & Socials Grid ═══ */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          
+          {/* ═══ Gaming Stats ═══ */}
+          <motion.div variants={itemVariants} className="gaming-card p-0.5 rounded-2xl h-full">
+            <div className="bg-darker/90 backdrop-blur-3xl p-6 rounded-2xl h-full">
+              <h3 className="font-orbitron font-bold text-sm tracking-wider text-gray-400 mb-6">GAMING STATS</h3>
+              <div className="space-y-4">
+                {mockStats.map((stat, idx) => (
+                  <div key={idx} className="flex items-center gap-4 bg-dark/30 p-3 rounded-lg border border-white/5 hover:border-primary/20 transition-colors">
+                    <div className="p-2 bg-dark rounded-lg">
+                      {stat.icon}
+                    </div>
                     <div>
-                      <p className="text-xs text-gray-500">{s.label}</p>
-                      <p className="text-sm font-sans text-gray-300">{s.value}</p>
+                      <p className="text-xs text-gray-500 font-sans">{stat.label}</p>
+                      <p className="text-lg font-orbitron font-bold text-gray-200">{stat.value}</p>
                     </div>
                   </div>
                 ))}
               </div>
             </div>
           </motion.div>
-        )}
+
+          {/* ═══ Social Links (Only if profile is public & links exist) ═══ */}
+          {hasSocials ? (
+            <motion.div variants={itemVariants} className="gaming-card p-0.5 rounded-2xl h-full">
+              <div className="bg-darker/90 backdrop-blur-3xl p-6 rounded-2xl h-full">
+                <h3 className="font-orbitron font-bold text-sm tracking-wider text-gray-400 mb-6">SOCIALS</h3>
+                <div className="space-y-4">
+                  {[
+                    { icon: <RiDiscordLine className="w-6 h-6 text-[#5865F2]" />, label: 'Discord', value: socials.discord },
+                    { icon: <RiTwitchLine className="w-6 h-6 text-[#9146FF]" />, label: 'Twitch', value: socials.twitch },
+                    { icon: <RiTwitterXLine className="w-6 h-6 text-white" />, label: 'X (Twitter)', value: socials.twitter },
+                  ].filter(s => s.value).map((s) => (
+                    <div key={s.label} className="flex items-center gap-4 bg-dark/30 p-3 rounded-lg border border-white/5 hover:border-white/10 transition-colors">
+                      <div className="p-2 bg-dark rounded-lg">
+                        {s.icon}
+                      </div>
+                      <div>
+                        <p className="text-xs text-gray-500 font-sans">{s.label}</p>
+                        <p className="text-sm font-sans text-gray-300 font-medium">{s.value}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div variants={itemVariants} className="gaming-card p-0.5 rounded-2xl h-full">
+              <div className="bg-darker/90 backdrop-blur-3xl p-6 rounded-2xl h-full flex flex-col items-center justify-center text-center">
+                <RiUser3Fill className="w-12 h-12 text-gray-600 mb-3" />
+                <h3 className="font-orbitron font-bold text-sm tracking-wider text-gray-400 mb-2">NO SOCIALS LINKED</h3>
+                <p className="text-gray-500 text-xs">This user has not connected any social accounts.</p>
+              </div>
+            </motion.div>
+          )}
+        </div>
+
+        {/* ═══ Recent Matches ═══ */}
+        <motion.div variants={itemVariants} className="gaming-card p-0.5 rounded-2xl">
+          <div className="bg-darker/90 backdrop-blur-3xl p-6 rounded-2xl">
+            <h3 className="font-orbitron font-bold text-sm tracking-wider text-gray-400 mb-6 flex items-center gap-2">
+              <RiSwordLine className="w-4 h-4" /> RECENT MATCHES
+            </h3>
+            <div className="space-y-3">
+              {mockMatches.map((match, idx) => (
+                <div key={idx} className="flex items-center justify-between p-4 bg-dark/30 rounded-xl border border-white/5 hover:bg-dark/50 hover:border-primary/20 transition-all">
+                  <div className="flex flex-col md:flex-row md:items-center gap-1 md:gap-4">
+                    <span className="font-orbitron text-gray-300 font-medium">{match.game}</span>
+                    <span className="hidden md:inline text-gray-600">•</span>
+                    <span className="text-xs text-gray-500">{match.date}</span>
+                  </div>
+                  <div className="text-right flex flex-col md:flex-row md:items-center gap-1 md:gap-4">
+                    <span className="text-sm text-gray-400">{match.score}</span>
+                    <span className={`font-orbitron font-bold ${match.color}`}>{match.result}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </motion.div>
 
       </motion.div>
     </div>
