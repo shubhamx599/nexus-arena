@@ -7,7 +7,8 @@ import {
   RiTwitterXLine,
   RiCalendarLine,
   RiShieldCheckLine,
-  RiArrowLeftLine
+  RiArrowLeftLine,
+  RiUser3Fill
 } from '@remixicon/react';
 
 const PublicProfile = () => {
@@ -98,11 +99,17 @@ const PublicProfile = () => {
             <div className="flex flex-col md:flex-row items-center md:items-start gap-6">
               {/* Avatar */}
               <div className="relative flex-shrink-0">
-                <img
-                  src={profile.avatarUrl}
-                  alt="Avatar"
-                  className="w-28 h-28 rounded-full border-2 border-primary/50 shadow-[0_0_25px_rgba(0,255,170,0.3)]"
-                />
+                <div className="w-28 h-28 rounded-full border-2 border-primary/50 shadow-[0_0_25px_rgba(0,255,170,0.3)] bg-dark flex items-center justify-center overflow-hidden">
+                  {profile.avatarUrl ? (
+                    <img
+                      src={profile.avatarUrl}
+                      alt="Avatar"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <RiUser3Fill size={48} className="text-primary/50" />
+                  )}
+                </div>
               </div>
 
               {/* User Info */}
