@@ -1,11 +1,15 @@
-import { useState, useCallback, useEffect } from "react";
+import { useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation, Link } from "react-router-dom";
+import { useSelector, useDispatch } from 'react-redux';
 
 // Hooks
 import { useScrollDetection } from "../../hooks/useScrollDetection";
 import { useSearch } from "../../hooks/useSearch";
 import { useMobileMenu } from "../../hooks/useMobileMenu";
+
+// Redux Actions
+import { logout } from "../../store/slices/authSlice";
 
 // Constants
 import { NAV_LINKS } from "../../constants/navigation";
@@ -21,6 +25,7 @@ import ProfileDropdown from "../ui/ProfileDropdown";
 const Navbar = () => {
   const location = useLocation();
   const activeLink = location.pathname;
+  const dispatch = useDispatch();
 
   // Custom hooks
   const isScrolled = useScrollDetection();
@@ -39,26 +44,8 @@ const Navbar = () => {
     toggleMobileMenu 
   } = useMobileMenu();
 
-  // Auth State
-  const [user, setUser] = useState(null);
-
-  useEffect(() => {
-    // Check local storage for user on mount
-    const checkUser = () => {
-      const savedUser = localStorage.getItem('user');
-      if (savedUser) {
-        setUser(JSON.parse(savedUser));
-      } else {
-        setUser(null);
-      }
-    };
-    
-    checkUser();
-    
-    // Listen for storage events (e.g. login from SignIn page)
-    window.addEventListener('storage', checkUser);
-    return () => window.removeEventListener('storage', checkUser);
-  }, []);
+  // Auth State from Redux
+  const { user } = useSelector((state) => state.auth);
 
   // Handlers
   const handleNavClick = useCallback(() => {
@@ -66,9 +53,7 @@ const Navbar = () => {
   }, [setIsMobileMenuOpen]);
 
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    setUser(null);
+    dispatch(logout());
   };
 
   return (

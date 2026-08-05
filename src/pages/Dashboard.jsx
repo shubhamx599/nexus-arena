@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Navigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { useSelector } from 'react-redux';
 import {
   RiGamepadLine,
   RiTrophyLine,
@@ -14,30 +15,9 @@ import {
 } from '@remixicon/react';
 
 const Dashboard = () => {
-  const [user, setUser] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const { user, isAuthenticated } = useSelector((state) => state.auth);
 
-  useEffect(() => {
-    const userData = localStorage.getItem('user');
-    if (userData) {
-      try {
-        setUser(JSON.parse(userData));
-      } catch (e) {
-        console.error("Failed to parse user data", e);
-      }
-    }
-    setIsLoading(false);
-  }, []);
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-darker pt-32 pb-20 flex justify-center items-center">
-        <div className="text-primary font-orbitron text-2xl animate-pulse">LOADING...</div>
-      </div>
-    );
-  }
-
-  if (!user) {
+  if (!isAuthenticated || !user) {
     return <Navigate to="/signin" replace />;
   }
 

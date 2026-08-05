@@ -14,6 +14,8 @@ import {
   RiTwitterXLine,
   RiFacebookCircleLine
 } from '@remixicon/react';
+import { useSelector, useDispatch } from 'react-redux';
+import { updateUser, logout } from '../store/slices/authSlice';
 
 // Custom Toggle Component
 const Toggle = ({ checked, onChange, label, description }) => (
@@ -43,14 +45,13 @@ const Toggle = ({ checked, onChange, label, description }) => (
 
 const Settings = () => {
   const navigate = useNavigate();
-  const storedUser = localStorage.getItem('user');
-  const token = localStorage.getItem('token');
+  const dispatch = useDispatch();
+  const { user, token, isAuthenticated } = useSelector((state) => state.auth);
   
-  if (!storedUser || !token) {
+  if (!isAuthenticated || !user) {
     return <Navigate to="/signin" replace />;
   }
 
-  const user = JSON.parse(storedUser);
   const [userData, setUserData] = useState(user);
   const [bio, setBio] = useState('');
   const [username, setUsername] = useState(user.username || '');
@@ -124,8 +125,7 @@ const Settings = () => {
 
       if (data.success) {
         setUserData(data.user);
-        localStorage.setItem('user', JSON.stringify(data.user));
-        window.dispatchEvent(new Event('storage'));
+        dispatch(updateUser(data.user));
         setMessage({ type: 'success', text: 'Username updated successfully.' });
       } else {
         setMessage({ type: 'error', text: data.message || 'Failed to update username.' });
@@ -157,8 +157,7 @@ const Settings = () => {
         const data = await response.json();
         // Update local user in localStorage to sync globally
         setUserData(data.user);
-        localStorage.setItem('user', JSON.stringify(data.user));
-        window.dispatchEvent(new Event('storage'));
+        dispatch(updateUser(data.user));
         setMessage({ type: 'success', text: 'Bio updated successfully.' });
       } else {
         setMessage({ type: 'error', text: 'Failed to update bio.' });
@@ -189,8 +188,7 @@ const Settings = () => {
       if (response.ok) {
         const data = await response.json();
         setUserData(data.user);
-        localStorage.setItem('user', JSON.stringify(data.user));
-        window.dispatchEvent(new Event('storage'));
+        dispatch(updateUser(data.user));
         setMessage({ type: 'success', text: 'Social links updated successfully.' });
       } else {
         setMessage({ type: 'error', text: 'Failed to update socials.' });
@@ -234,9 +232,7 @@ const Settings = () => {
         });
         
         if (response.ok) {
-          localStorage.removeItem('token');
-          localStorage.removeItem('user');
-          window.dispatchEvent(new Event('storage'));
+          dispatch(logout());
           navigate('/');
         } else {
           setMessage({ type: 'error', text: 'Failed to delete account.' });
@@ -251,9 +247,7 @@ const Settings = () => {
   };
 
   const handleSignOut = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    window.dispatchEvent(new Event('storage'));
+    dispatch(logout());
     navigate('/');
   };
 

@@ -3,15 +3,18 @@ import { motion } from 'framer-motion';
 import { useNavigate, Navigate, Link } from 'react-router-dom';
 import { useGoogleLogin } from '@react-oauth/google';
 import { RiArrowLeftSLine } from '@remixicon/react';
+import { useSelector, useDispatch } from 'react-redux';
+import { login as loginAction } from '../store/slices/authSlice';
 
 const SignIn = () => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const [error, setError] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   
   // If user is already logged in, redirect them
-  const token = localStorage.getItem('token');
-  if (token) {
+  const { isAuthenticated } = useSelector((state) => state.auth);
+  if (isAuthenticated) {
     return <Navigate to="/" replace />;
   }
 
@@ -31,12 +34,7 @@ const SignIn = () => {
         const data = await res.json();
         
         if (data.success) {
-          localStorage.setItem('token', data.token);
-          localStorage.setItem('user', JSON.stringify(data.user));
-          
-          // Use window.dispatchEvent to notify Navbar of auth state change across the app
-          window.dispatchEvent(new Event('storage'));
-          
+          dispatch(loginAction({ user: data.user, token: data.token }));
           navigate('/');
         } else {
           setError(data.message || "Login failed on server");
