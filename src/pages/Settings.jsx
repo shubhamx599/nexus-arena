@@ -55,6 +55,7 @@ const Settings = () => {
 
   const [userData, setUserData] = useState(user);
   const [bio, setBio] = useState(user.bio || '');
+  const [avatarUrl, setAvatarUrl] = useState(user.avatarUrl || '');
   const [username, setUsername] = useState(user.username || '');
   const [settings, setSettings] = useState({
     publicProfile: true,
@@ -64,6 +65,7 @@ const Settings = () => {
   const [socials, setSocials] = useState(user.socialLinks || { instagram: '', youtube: '', twitter: '', facebook: '' });
   const [loading, setLoading] = useState(true);
   const [bioSaving, setBioSaving] = useState(false);
+  const [avatarSaving, setAvatarSaving] = useState(false);
   const [usernameSaving, setUsernameSaving] = useState(false);
   const [socialsSaving, setSocialsSaving] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
@@ -82,6 +84,7 @@ const Settings = () => {
           const fetchedUser = data.user;
           setUserData(fetchedUser);
           setBio(fetchedUser.bio || '');
+          setAvatarUrl(fetchedUser.avatarUrl || '');
           setUsername(fetchedUser.username || '');
           setSocials(fetchedUser.socialLinks || { instagram: '', youtube: '', twitter: '', facebook: '' });
           if (fetchedUser.settings) {
@@ -169,6 +172,37 @@ const Settings = () => {
       setMessage({ type: 'error', text: 'An error occurred.' });
     } finally {
       setBioSaving(false);
+      setTimeout(() => setMessage({ type: '', text: '' }), 3000);
+    }
+  };
+
+  const handleAvatarSave = async () => {
+    setAvatarSaving(true);
+    setMessage({ type: '', text: '' });
+    
+    try {
+      const response = await fetch('http://localhost:5000/api/auth/profile', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-auth-token': token
+        },
+        body: JSON.stringify({ avatarUrl })
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        setUserData(data.user);
+        dispatch(updateUser(data.user));
+        setMessage({ type: 'success', text: 'Display picture updated successfully.' });
+      } else {
+        setMessage({ type: 'error', text: 'Failed to update display picture.' });
+      }
+    } catch (error) {
+      console.error('Error saving avatar:', error);
+      setMessage({ type: 'error', text: 'An error occurred.' });
+    } finally {
+      setAvatarSaving(false);
       setTimeout(() => setMessage({ type: '', text: '' }), 3000);
     }
   };
@@ -304,6 +338,30 @@ const Settings = () => {
                   {usernameSaving ? 'Saving...' : 'Save'}
                 </button>
               </div>
+            </div>
+
+            <div>
+              <label className="flex items-center text-sm font-semibold text-gray-300 mb-2">
+                Display Picture (URL)
+                {avatarUrl === (userData.avatarUrl || '') && avatarUrl !== '' && <RiCheckLine size={18} className="text-[#00ff88] ml-2" />}
+              </label>
+              <div className="flex items-center gap-4">
+                <input
+                  type="url"
+                  value={avatarUrl}
+                  onChange={(e) => setAvatarUrl(e.target.value)}
+                  className="w-full bg-[#0a0a14] border border-gray-700 rounded p-3 text-white font-sans focus:outline-none focus:border-[#00ff88] focus:shadow-[0_0_10px_rgba(0,255,170,0.3)] transition-all"
+                  placeholder="https://example.com/my-avatar.png"
+                />
+                <button
+                  onClick={handleAvatarSave}
+                  disabled={avatarSaving || avatarUrl === (userData.avatarUrl || '')}
+                  className="px-4 py-3 bg-[#00ff88] text-black font-bold rounded hover:bg-[#00ff88]/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                >
+                  {avatarSaving ? 'Saving...' : 'Save'}
+                </button>
+              </div>
+              <p className="text-xs text-gray-500 mt-2">Provide a direct link to an image (PNG, JPG, GIF).</p>
             </div>
 
             <div>

@@ -87,7 +87,7 @@ router.post('/google', async (req, res) => {
 // @desc    Update user profile (e.g. username)
 // @access  Private
 router.put('/profile', auth, async (req, res) => {
-  const { username, bio, socialLinks } = req.body;
+  const { username, bio, socialLinks, avatarUrl } = req.body;
 
   try {
     const user = await User.findById(req.user.userId);
@@ -106,6 +106,10 @@ router.put('/profile', auth, async (req, res) => {
 
     if (bio !== undefined) {
       user.bio = bio.substring(0, 200);
+    }
+
+    if (avatarUrl !== undefined) {
+      user.avatarUrl = avatarUrl;
     }
 
     if (socialLinks) {
