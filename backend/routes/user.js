@@ -3,6 +3,38 @@ const router = express.Router();
 const User = require('../models/User');
 const auth = require('../middleware/auth');
 
+// @route   GET /api/user/profile/:username
+// @desc    Get a user's public profile by username (no auth needed)
+// @access  Public
+router.get('/profile/:username', async (req, res) => {
+  try {
+    const user = await User.findOne({ username: req.params.username });
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    // Only return public-safe fields
+    const publicData = {
+      username: user.username,
+      name: user.name,
+      avatarUrl: user.avatarUrl,
+      bio: user.bio,
+      role: user.role,
+      createdAt: user.createdAt
+    };
+
+    // Only include social links if profile is public
+    if (user.settings.publicProfile) {
+      publicData.socialLinks = user.socialLinks;
+    }
+
+    res.status(200).json({ success: true, user: publicData });
+  } catch (error) {
+    console.error("Public Profile Error:", error);
+    res.status(500).json({ success: false, message: 'Server Error' });
+  }
+});
+
 // @route   GET /api/user/me
 // @desc    Get current user's full data from DB
 // @access  Private

@@ -24,6 +24,7 @@ import SignIn from './pages/SignIn'
 import Dashboard from './pages/Dashboard'
 import Profile from './pages/Profile'
 import Settings from './pages/Settings'
+import PublicProfile from './pages/PublicProfile'
 
 // UI Components
 import CustomCursor from './components/ui/CustomCursor'
@@ -60,6 +61,9 @@ function App() {
             <Route path="/tournaments" element={<Tournaments />} />
             <Route path="/streamers" element={<Streamers />} />
             <Route path="/contact" element={<Contact />} />
+            
+            {/* Public User Profile Route */}
+            <Route path="/u/:username" element={<PublicProfile />} />
             
             {/* Authenticated Routes */}
             <Route path="/dashboard" element={<Dashboard />} />
