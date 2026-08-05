@@ -1,0 +1,301 @@
+import React, { useState, useEffect } from 'react';
+import { Navigate, useNavigate, Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { 
+  RiUserLine, 
+  RiLockLine, 
+  RiNotification3Line, 
+  RiLogoutBoxLine, 
+  RiDeleteBin6Line, 
+  RiEdit2Line 
+} from '@remixicon/react';
+
+// Custom Toggle Component
+const Toggle = ({ checked, onChange, label, description }) => (
+  <div className="flex items-center justify-between py-3">
+    <div>
+      <p className="font-semibold text-white">{label}</p>
+      <p className="text-sm text-gray-400">{description}</p>
+    </div>
+    <button
+      type="button"
+      onClick={() => onChange(!checked)}
+      className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+        checked ? 'bg-[#00ff88]' : 'bg-gray-600'
+      }`}
+      role="switch"
+      aria-checked={checked}
+    >
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+          checked ? 'translate-x-5' : 'translate-x-0'
+        }`}
+      />
+    </button>
+  </div>
+);
+
+const Settings = () => {
+  const navigate = useNavigate();
+  const storedUser = localStorage.getItem('user');
+  const token = localStorage.getItem('token');
+  
+  if (!storedUser || !token) {
+    return <Navigate to="/signin" replace />;
+  }
+
+  const user = JSON.parse(storedUser);
+  const [userData, setUserData] = useState(user);
+  const [bio, setBio] = useState('');
+  const [settings, setSettings] = useState({
+    publicProfile: true,
+    showOnlineStatus: true,
+    emailNotifications: true
+  });
+  const [loading, setLoading] = useState(true);
+  const [bioSaving, setBioSaving] = useState(false);
+  const [message, setMessage] = useState({ type: '', text: '' });
+
+  useEffect(() => {
+    const fetchUserData = async () => {
+      try {
+        const response = await fetch('http://localhost:5000/api/user/me', {
+          headers: {
+            'x-auth-token': token
+          }
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          setUserData(data);
+          setBio(data.bio || '');
+          if (data.settings) {
+            setSettings({
+              publicProfile: data.settings.publicProfile !== false,
+              showOnlineStatus: data.settings.showOnlineStatus !== false,
+              emailNotifications: data.settings.emailNotifications !== false
+            });
+          }
+        }
+      } catch (error) {
+        console.error('Error fetching user data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUserData();
+  }, [token]);
+
+  const handleBioSave = async () => {
+    setBioSaving(true);
+    setMessage({ type: '', text: '' });
+    
+    try {
+      const response = await fetch('http://localhost:5000/api/auth/profile', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-auth-token': token
+        },
+        body: JSON.stringify({ bio })
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        // Update local user in localStorage to sync globally
+        const updatedUser = { ...userData, bio: data.bio || bio };
+        localStorage.setItem('user', JSON.stringify(updatedUser));
+        window.dispatchEvent(new Event('storage'));
+        setMessage({ type: 'success', text: 'Bio updated successfully.' });
+      } else {
+        setMessage({ type: 'error', text: 'Failed to update bio.' });
+      }
+    } catch (error) {
+      console.error('Error saving bio:', error);
+      setMessage({ type: 'error', text: 'An error occurred.' });
+    } finally {
+      setBioSaving(false);
+      setTimeout(() => setMessage({ type: '', text: '' }), 3000);
+    }
+  };
+
+  const handleSettingToggle = async (field, value) => {
+    setSettings(prev => ({ ...prev, [field]: value }));
+    
+    try {
+      await fetch('http://localhost:5000/api/user/settings', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-auth-token': token
+        },
+        body: JSON.stringify({ [field]: value })
+      });
+    } catch (error) {
+      console.error('Error updating setting:', error);
+      // Revert on error
+      setSettings(prev => ({ ...prev, [field]: !value }));
+    }
+  };
+
+  const handleSignOut = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    window.dispatchEvent(new Event('storage'));
+    navigate('/');
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen pt-32 pb-20 container mx-auto px-4 flex justify-center items-center">
+        <div className="w-12 h-12 border-4 border-[#00ff88] border-t-transparent rounded-full animate-spin"></div>
+      </div>
+    );
+  }
+
+  const cardClass = "gaming-card border border-[#00ff88]/20 bg-[#050509]/90 backdrop-blur rounded-xl p-6 mb-8";
+
+  return (
+    <div className="min-h-screen pt-32 pb-20 container mx-auto px-4 max-w-4xl">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+      >
+        <div className="mb-10 text-center md:text-left">
+          <h1 className="text-4xl md:text-5xl font-orbitron font-bold text-gradient mb-2">SETTINGS</h1>
+          <p className="text-gray-400 font-sans">Manage your account preferences</p>
+        </div>
+
+        {/* Profile Settings */}
+        <div className={cardClass}>
+          <div className="flex items-center gap-2 mb-6">
+            <RiUserLine className="text-[#00ff88]" />
+            <h2 className="text-xl font-orbitron font-bold text-white">Profile Settings</h2>
+          </div>
+          
+          <div className="space-y-6">
+            <div>
+              <label className="block text-sm font-semibold text-gray-300 mb-2">Username</label>
+              <div className="flex items-center gap-4">
+                <input
+                  type="text"
+                  value={userData.username || ''}
+                  readOnly
+                  className="w-full bg-[#0a0a14] border border-gray-700 rounded p-3 text-gray-400 focus:outline-none"
+                />
+                <Link to="/profile" className="p-3 bg-[#0a0a14] border border-[#00ff88]/30 rounded hover:bg-[#00ff88]/10 text-[#00ff88] transition-colors flex items-center justify-center">
+                  <RiEdit2Line size={20} />
+                </Link>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-gray-300 mb-2">Bio</label>
+              <textarea
+                value={bio}
+                onChange={(e) => setBio(e.target.value.slice(0, 200))}
+                rows={4}
+                className="w-full bg-[#0a0a14] border border-gray-700 rounded p-3 text-white focus:border-[#00ff88] focus:outline-none transition-colors resize-none"
+                placeholder="Tell us about yourself..."
+              />
+              <div className="flex justify-between items-center mt-2">
+                <span className="text-xs text-gray-500">{bio.length}/200</span>
+                <button
+                  onClick={handleBioSave}
+                  disabled={bioSaving}
+                  className="px-4 py-2 bg-[#00ff88] text-black font-bold rounded hover:bg-[#00ff88]/80 transition-colors disabled:opacity-50"
+                >
+                  {bioSaving ? 'Saving...' : 'Save Bio'}
+                </button>
+              </div>
+              {message.text && (
+                <p className={`mt-2 text-sm ${message.type === 'success' ? 'text-[#00ff88]' : 'text-[#ff0080]'}`}>
+                  {message.text}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Privacy */}
+        <div className={cardClass}>
+          <div className="flex items-center gap-2 mb-6">
+            <RiLockLine className="text-[#00ff88]" />
+            <h2 className="text-xl font-orbitron font-bold text-white">Privacy</h2>
+          </div>
+          <div className="space-y-2 divide-y divide-gray-800">
+            <Toggle
+              label="Public Profile"
+              description="Allow others to view your profile"
+              checked={settings.publicProfile}
+              onChange={(val) => handleSettingToggle('publicProfile', val)}
+            />
+            <Toggle
+              label="Show Online Status"
+              description="Display when you are online"
+              checked={settings.showOnlineStatus}
+              onChange={(val) => handleSettingToggle('showOnlineStatus', val)}
+            />
+          </div>
+        </div>
+
+        {/* Notifications */}
+        <div className={cardClass}>
+          <div className="flex items-center gap-2 mb-6">
+            <RiNotification3Line className="text-[#00ff88]" />
+            <h2 className="text-xl font-orbitron font-bold text-white">Notifications</h2>
+          </div>
+          <div className="space-y-2">
+            <Toggle
+              label="Email Notifications"
+              description="Receive updates and alerts via email"
+              checked={settings.emailNotifications}
+              onChange={(val) => handleSettingToggle('emailNotifications', val)}
+            />
+          </div>
+        </div>
+
+        {/* Account Actions */}
+        <div className={cardClass}>
+          <div className="flex items-center gap-2 mb-6">
+            <RiLogoutBoxLine className="text-[#00ff88]" />
+            <h2 className="text-xl font-orbitron font-bold text-white">Account Actions</h2>
+          </div>
+          
+          <div className="space-y-6">
+            <div>
+              <p className="text-gray-400 text-sm mb-3">Sign out of your account on this device.</p>
+              <button
+                onClick={handleSignOut}
+                className="flex items-center gap-2 px-6 py-3 bg-gray-800 text-white rounded hover:bg-gray-700 transition-colors font-semibold"
+              >
+                <RiLogoutBoxLine size={20} />
+                Sign Out
+              </button>
+            </div>
+
+            <div className="mt-8 p-6 border border-[#ff0080]/30 rounded-xl bg-[#ff0080]/5">
+              <div className="flex items-center gap-2 mb-3">
+                <RiDeleteBin6Line className="text-[#ff0080]" />
+                <h3 className="text-lg font-bold text-[#ff0080]">Danger Zone</h3>
+              </div>
+              <p className="text-gray-400 text-sm mb-4">Once you delete your account, there is no going back. Please be certain.</p>
+              <button
+                disabled
+                title="Coming Soon"
+                className="flex items-center gap-2 px-6 py-3 bg-transparent border border-[#ff0080] text-[#ff0080] rounded opacity-50 cursor-not-allowed font-bold"
+              >
+                Delete Account
+              </button>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+    </div>
+  );
+};
+
+export default Settings;

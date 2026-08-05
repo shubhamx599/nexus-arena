@@ -23,6 +23,7 @@ import Sitemap from './pages/Sitemap'
 import SignIn from './pages/SignIn'
 import Dashboard from './pages/Dashboard'
 import Profile from './pages/Profile'
+import Settings from './pages/Settings'
 
 // UI Components
 import CustomCursor from './components/ui/CustomCursor'
@@ -63,6 +64,7 @@ function App() {
             {/* Authenticated Routes */}
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/profile" element={<Profile />} />
+            <Route path="/settings" element={<Settings />} />
 
             <Route path="/help" element={<Help />} />
             <Route path="/community" element={<Community />} />
