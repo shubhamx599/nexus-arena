@@ -48,6 +48,7 @@ const Settings = () => {
   const user = JSON.parse(storedUser);
   const [userData, setUserData] = useState(user);
   const [bio, setBio] = useState('');
+  const [username, setUsername] = useState(user.username || '');
   const [settings, setSettings] = useState({
     publicProfile: true,
     showOnlineStatus: true,
@@ -55,6 +56,7 @@ const Settings = () => {
   });
   const [loading, setLoading] = useState(true);
   const [bioSaving, setBioSaving] = useState(false);
+  const [usernameSaving, setUsernameSaving] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
 
   useEffect(() => {
@@ -70,6 +72,7 @@ const Settings = () => {
           const data = await response.json();
           setUserData(data);
           setBio(data.bio || '');
+          setUsername(data.username || '');
           if (data.settings) {
             setSettings({
               publicProfile: data.settings.publicProfile !== false,
@@ -87,6 +90,46 @@ const Settings = () => {
 
     fetchUserData();
   }, [token]);
+
+  const handleUsernameSave = async () => {
+    if (!username.trim()) {
+      setMessage({ type: 'error', text: 'Username cannot be empty.' });
+      setTimeout(() => setMessage({ type: '', text: '' }), 3000);
+      return;
+    }
+    if (username === userData.username) return;
+
+    setUsernameSaving(true);
+    setMessage({ type: '', text: '' });
+
+    try {
+      const response = await fetch('http://localhost:5000/api/auth/profile', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-auth-token': token
+        },
+        body: JSON.stringify({ username })
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setUserData(data.user);
+        localStorage.setItem('user', JSON.stringify(data.user));
+        window.dispatchEvent(new Event('storage'));
+        setMessage({ type: 'success', text: 'Username updated successfully.' });
+      } else {
+        setMessage({ type: 'error', text: data.message || 'Failed to update username.' });
+      }
+    } catch (error) {
+      console.error('Error saving username:', error);
+      setMessage({ type: 'error', text: 'An error occurred.' });
+    } finally {
+      setUsernameSaving(false);
+      setTimeout(() => setMessage({ type: '', text: '' }), 3000);
+    }
+  };
 
   const handleBioSave = async () => {
     setBioSaving(true);
@@ -182,13 +225,18 @@ const Settings = () => {
               <div className="flex items-center gap-4">
                 <input
                   type="text"
-                  value={userData.username || ''}
-                  readOnly
-                  className="w-full bg-[#0a0a14] border border-gray-700 rounded p-3 text-gray-400 focus:outline-none"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  className="w-full bg-[#0a0a14] border border-gray-700 rounded p-3 text-white font-orbitron focus:outline-none focus:border-[#00ff88] focus:shadow-[0_0_10px_rgba(0,255,170,0.3)] transition-all"
+                  placeholder="Enter your username"
                 />
-                <Link to="/profile" className="p-3 bg-[#0a0a14] border border-[#00ff88]/30 rounded hover:bg-[#00ff88]/10 text-[#00ff88] transition-colors flex items-center justify-center">
-                  <RiEdit2Line size={20} />
-                </Link>
+                <button
+                  onClick={handleUsernameSave}
+                  disabled={usernameSaving || username === userData.username}
+                  className="px-4 py-3 bg-[#00ff88] text-black font-bold rounded hover:bg-[#00ff88]/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                >
+                  {usernameSaving ? 'Saving...' : 'Save'}
+                </button>
               </div>
             </div>
 
