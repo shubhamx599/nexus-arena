@@ -22,7 +22,6 @@ import CookiePolicy from './pages/CookiePolicy'
 import Sitemap from './pages/Sitemap'
 import SignIn from './pages/SignIn'
 import Dashboard from './pages/Dashboard'
-import Profile from './pages/Profile'
 import Settings from './pages/Settings'
 import PublicProfile from './pages/PublicProfile'
 
@@ -67,7 +66,6 @@ function App() {
             
             {/* Authenticated Routes */}
             <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/profile" element={<Profile />} />
             <Route path="/settings" element={<Settings />} />
 
             <Route path="/help" element={<Help />} />

@@ -79,7 +79,7 @@ const Dashboard = () => {
   ];
 
   const quickActions = [
-    { text: 'Edit Profile', to: '/profile', icon: RiUserLine },
+    { text: 'View Profile', to: `/u/${user.username}`, icon: RiUserLine },
     { text: 'Settings', to: '/settings', icon: RiSettings3Line },
     { text: 'Community', to: '/community', icon: RiTeamLine },
     { text: 'Store', to: '/store', icon: RiShoppingBag3Line },
