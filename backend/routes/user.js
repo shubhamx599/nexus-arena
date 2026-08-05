@@ -94,4 +94,17 @@ router.put('/settings', auth, async (req, res) => {
   }
 });
 
+// @route   DELETE /api/user/me
+// @desc    Delete current user's account
+// @access  Private
+router.delete('/me', auth, async (req, res) => {
+  try {
+    await User.findByIdAndDelete(req.user.id);
+    res.json({ success: true, message: 'Account deleted successfully' });
+  } catch (error) {
+    console.error("Delete Account Error:", error);
+    res.status(500).json({ success: false, message: 'Server Error' });
+  }
+});
+
 module.exports = router;

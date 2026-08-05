@@ -183,6 +183,33 @@ const Settings = () => {
     }
   };
 
+  const handleDeleteAccount = async () => {
+    if (window.confirm("Are you sure you want to delete your account? This action cannot be undone and you will lose all your progress.")) {
+      try {
+        const response = await fetch('http://localhost:5000/api/user/me', {
+          method: 'DELETE',
+          headers: {
+            'x-auth-token': token
+          }
+        });
+        
+        if (response.ok) {
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+          window.dispatchEvent(new Event('storage'));
+          navigate('/');
+        } else {
+          setMessage({ type: 'error', text: 'Failed to delete account.' });
+          setTimeout(() => setMessage({ type: '', text: '' }), 3000);
+        }
+      } catch (error) {
+        console.error('Error deleting account:', error);
+        setMessage({ type: 'error', text: 'An error occurred.' });
+        setTimeout(() => setMessage({ type: '', text: '' }), 3000);
+      }
+    }
+  };
+
   const handleSignOut = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
@@ -332,9 +359,8 @@ const Settings = () => {
               </div>
               <p className="text-gray-400 text-sm mb-4">Once you delete your account, there is no going back. Please be certain.</p>
               <button
-                disabled
-                title="Coming Soon"
-                className="flex items-center gap-2 px-6 py-3 bg-transparent border border-[#ff0080] text-[#ff0080] rounded opacity-50 cursor-not-allowed font-bold"
+                onClick={handleDeleteAccount}
+                className="flex items-center gap-2 px-6 py-3 bg-transparent border border-[#ff0080] text-[#ff0080] rounded hover:bg-[#ff0080]/10 transition-colors font-bold"
               >
                 Delete Account
               </button>
