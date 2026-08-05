@@ -12,7 +12,8 @@ import {
   RiInstagramLine,
   RiYoutubeLine,
   RiTwitterXLine,
-  RiFacebookCircleLine
+  RiFacebookCircleLine,
+  RiCheckLine
 } from '@remixicon/react';
 import { useSelector, useDispatch } from 'react-redux';
 import { updateUser, logout } from '../store/slices/authSlice';
@@ -53,7 +54,7 @@ const Settings = () => {
   }
 
   const [userData, setUserData] = useState(user);
-  const [bio, setBio] = useState('');
+  const [bio, setBio] = useState(user.bio || '');
   const [username, setUsername] = useState(user.username || '');
   const [settings, setSettings] = useState({
     publicProfile: true,
@@ -282,7 +283,10 @@ const Settings = () => {
           
           <div className="space-y-6">
             <div>
-              <label className="block text-sm font-semibold text-gray-300 mb-2">Username</label>
+              <label className="flex items-center text-sm font-semibold text-gray-300 mb-2">
+                Username 
+                {username === userData.username && username !== '' && <RiCheckLine size={18} className="text-[#00ff88] ml-2" />}
+              </label>
               <div className="flex items-center gap-4">
                 <input
                   type="text"
@@ -302,7 +306,10 @@ const Settings = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-gray-300 mb-2">Bio</label>
+              <label className="flex items-center text-sm font-semibold text-gray-300 mb-2">
+                Bio
+                {bio === (userData.bio || '') && bio !== '' && <RiCheckLine size={18} className="text-[#00ff88] ml-2" />}
+              </label>
               <textarea
                 value={bio}
                 onChange={(e) => setBio(e.target.value.slice(0, 200))}
@@ -340,6 +347,7 @@ const Settings = () => {
             <div>
               <label className="flex items-center gap-2 text-sm font-semibold text-gray-300 mb-2">
                 <RiInstagramLine size={16} className="text-[#E1306C]" /> Instagram
+                {socials.instagram === (userData.socialLinks?.instagram || '') && socials.instagram !== '' && <RiCheckLine size={18} className="text-[#00ff88] ml-auto" />}
               </label>
               <input
                 type="text"
@@ -352,6 +360,7 @@ const Settings = () => {
             <div>
               <label className="flex items-center gap-2 text-sm font-semibold text-gray-300 mb-2">
                 <RiYoutubeLine size={16} className="text-[#FF0000]" /> YouTube
+                {socials.youtube === (userData.socialLinks?.youtube || '') && socials.youtube !== '' && <RiCheckLine size={18} className="text-[#00ff88] ml-auto" />}
               </label>
               <input
                 type="text"
@@ -364,6 +373,7 @@ const Settings = () => {
             <div>
               <label className="flex items-center gap-2 text-sm font-semibold text-gray-300 mb-2">
                 <RiTwitterXLine size={16} className="text-white" /> X (Twitter)
+                {socials.twitter === (userData.socialLinks?.twitter || '') && socials.twitter !== '' && <RiCheckLine size={18} className="text-[#00ff88] ml-auto" />}
               </label>
               <input
                 type="text"
@@ -376,6 +386,7 @@ const Settings = () => {
             <div>
               <label className="flex items-center gap-2 text-sm font-semibold text-gray-300 mb-2">
                 <RiFacebookCircleLine size={16} className="text-[#1877F2]" /> Facebook
+                {socials.facebook === (userData.socialLinks?.facebook || '') && socials.facebook !== '' && <RiCheckLine size={18} className="text-[#00ff88] ml-auto" />}
               </label>
               <input
                 type="text"
