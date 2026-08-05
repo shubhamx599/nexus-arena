@@ -108,9 +108,10 @@ router.put('/profile', auth, async (req, res) => {
     }
 
     if (socialLinks) {
-      if (socialLinks.discord !== undefined) user.socialLinks.discord = socialLinks.discord;
-      if (socialLinks.twitch !== undefined) user.socialLinks.twitch = socialLinks.twitch;
+      if (socialLinks.instagram !== undefined) user.socialLinks.instagram = socialLinks.instagram;
+      if (socialLinks.youtube !== undefined) user.socialLinks.youtube = socialLinks.youtube;
       if (socialLinks.twitter !== undefined) user.socialLinks.twitter = socialLinks.twitter;
+      if (socialLinks.facebook !== undefined) user.socialLinks.facebook = socialLinks.facebook;
     }
 
     await user.save();

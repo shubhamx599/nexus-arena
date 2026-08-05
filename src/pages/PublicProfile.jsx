@@ -2,17 +2,15 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { 
-  RiDiscordLine, 
-  RiTwitchLine, 
-  RiTwitterXLine,
-  RiCalendarLine,
-  RiShieldCheckLine,
   RiArrowLeftLine,
   RiUser3Fill,
   RiGamepadLine,
   RiTrophyLine,
   RiSwordLine,
-  RiFireLine
+  RiFireLine,
+  RiInstagramLine,
+  RiYoutubeLine,
+  RiFacebookCircleLine
 } from '@remixicon/react';
 
 const PublicProfile = () => {
@@ -65,8 +63,8 @@ const PublicProfile = () => {
     ? new Date(profile.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
     : 'Unknown';
 
-  const socials = profile.socialLinks || { discord: '', twitch: '', twitter: '' };
-  const hasSocials = socials.discord || socials.twitch || socials.twitter;
+  const socials = profile.socialLinks || { instagram: '', youtube: '', twitter: '', facebook: '' };
+  const hasSocials = socials.instagram || socials.youtube || socials.twitter || socials.facebook;
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -187,9 +185,10 @@ const PublicProfile = () => {
                 <h3 className="font-orbitron font-bold text-sm tracking-wider text-gray-400 mb-6">SOCIALS</h3>
                 <div className="space-y-4">
                   {[
-                    { icon: <RiDiscordLine className="w-6 h-6 text-[#5865F2]" />, label: 'Discord', value: socials.discord, type: 'copy' },
-                    { icon: <RiTwitchLine className="w-6 h-6 text-[#9146FF]" />, label: 'Twitch', value: socials.twitch, url: `https://twitch.tv/${socials.twitch.replace('https://twitch.tv/', '')}` },
+                    { icon: <RiInstagramLine className="w-6 h-6 text-[#E1306C]" />, label: 'Instagram', value: socials.instagram, url: `https://instagram.com/${socials.instagram.replace('@', '').replace('https://instagram.com/', '')}` },
+                    { icon: <RiYoutubeLine className="w-6 h-6 text-[#FF0000]" />, label: 'YouTube', value: socials.youtube, url: `https://youtube.com/${socials.youtube.replace('https://youtube.com/', '')}` },
                     { icon: <RiTwitterXLine className="w-6 h-6 text-white" />, label: 'X (Twitter)', value: socials.twitter, url: `https://x.com/${socials.twitter.replace('https://x.com/', '').replace('@', '')}` },
+                    { icon: <RiFacebookCircleLine className="w-6 h-6 text-[#1877F2]" />, label: 'Facebook', value: socials.facebook, url: `https://facebook.com/${socials.facebook.replace('https://facebook.com/', '')}` },
                   ].filter(s => s.value).map((s) => {
                     const content = (
                       <>

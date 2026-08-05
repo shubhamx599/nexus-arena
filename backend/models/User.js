@@ -30,9 +30,10 @@ const userSchema = new mongoose.Schema({
     maxlength: 200
   },
   socialLinks: {
-    discord: { type: String, default: '' },
-    twitch: { type: String, default: '' },
-    twitter: { type: String, default: '' }
+    instagram: { type: String, default: '' },
+    youtube: { type: String, default: '' },
+    twitter: { type: String, default: '' },
+    facebook: { type: String, default: '' }
   },
   settings: {
     emailNotifications: { type: Boolean, default: true },

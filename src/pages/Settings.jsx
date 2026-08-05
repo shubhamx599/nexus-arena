@@ -9,9 +9,10 @@ import {
   RiDeleteBin6Line, 
   RiEdit2Line,
   RiLinksLine,
-  RiDiscordLine,
-  RiTwitchLine,
-  RiTwitterXLine
+  RiInstagramLine,
+  RiYoutubeLine,
+  RiTwitterXLine,
+  RiFacebookCircleLine
 } from '@remixicon/react';
 
 // Custom Toggle Component
@@ -58,7 +59,7 @@ const Settings = () => {
     showOnlineStatus: true,
     emailNotifications: true
   });
-  const [socials, setSocials] = useState(user.socialLinks || { discord: '', twitch: '', twitter: '' });
+  const [socials, setSocials] = useState(user.socialLinks || { instagram: '', youtube: '', twitter: '', facebook: '' });
   const [loading, setLoading] = useState(true);
   const [bioSaving, setBioSaving] = useState(false);
   const [usernameSaving, setUsernameSaving] = useState(false);
@@ -79,7 +80,7 @@ const Settings = () => {
           setUserData(data);
           setBio(data.bio || '');
           setUsername(data.username || '');
-          setSocials(data.socialLinks || { discord: '', twitch: '', twitter: '' });
+          setSocials(data.socialLinks || { instagram: '', youtube: '', twitter: '', facebook: '' });
           if (data.settings) {
             setSettings({
               publicProfile: data.settings.publicProfile !== false,
@@ -344,26 +345,26 @@ const Settings = () => {
           <div className="space-y-4">
             <div>
               <label className="flex items-center gap-2 text-sm font-semibold text-gray-300 mb-2">
-                <RiDiscordLine size={16} className="text-[#5865F2]" /> Discord
+                <RiInstagramLine size={16} className="text-[#E1306C]" /> Instagram
               </label>
               <input
                 type="text"
-                value={socials.discord}
-                onChange={(e) => setSocials({ ...socials, discord: e.target.value })}
+                value={socials.instagram}
+                onChange={(e) => setSocials({ ...socials, instagram: e.target.value })}
                 className="w-full bg-[#0a0a14] border border-gray-700 rounded p-3 text-white focus:border-[#00ff88] focus:outline-none transition-colors"
-                placeholder="Username#0000"
+                placeholder="@username"
               />
             </div>
             <div>
               <label className="flex items-center gap-2 text-sm font-semibold text-gray-300 mb-2">
-                <RiTwitchLine size={16} className="text-[#9146FF]" /> Twitch
+                <RiYoutubeLine size={16} className="text-[#FF0000]" /> YouTube
               </label>
               <input
                 type="text"
-                value={socials.twitch}
-                onChange={(e) => setSocials({ ...socials, twitch: e.target.value })}
+                value={socials.youtube}
+                onChange={(e) => setSocials({ ...socials, youtube: e.target.value })}
                 className="w-full bg-[#0a0a14] border border-gray-700 rounded p-3 text-white focus:border-[#00ff88] focus:outline-none transition-colors"
-                placeholder="Channel URL or Username"
+                placeholder="Channel URL or Handle"
               />
             </div>
             <div>
@@ -376,6 +377,18 @@ const Settings = () => {
                 onChange={(e) => setSocials({ ...socials, twitter: e.target.value })}
                 className="w-full bg-[#0a0a14] border border-gray-700 rounded p-3 text-white focus:border-[#00ff88] focus:outline-none transition-colors"
                 placeholder="@username"
+              />
+            </div>
+            <div>
+              <label className="flex items-center gap-2 text-sm font-semibold text-gray-300 mb-2">
+                <RiFacebookCircleLine size={16} className="text-[#1877F2]" /> Facebook
+              </label>
+              <input
+                type="text"
+                value={socials.facebook}
+                onChange={(e) => setSocials({ ...socials, facebook: e.target.value })}
+                className="w-full bg-[#0a0a14] border border-gray-700 rounded p-3 text-white focus:border-[#00ff88] focus:outline-none transition-colors"
+                placeholder="Profile URL or Username"
               />
             </div>
             
