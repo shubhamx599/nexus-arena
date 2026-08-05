@@ -156,8 +156,8 @@ const Settings = () => {
       if (response.ok) {
         const data = await response.json();
         // Update local user in localStorage to sync globally
-        const updatedUser = { ...userData, bio: data.bio || bio };
-        localStorage.setItem('user', JSON.stringify(updatedUser));
+        setUserData(data.user);
+        localStorage.setItem('user', JSON.stringify(data.user));
         window.dispatchEvent(new Event('storage'));
         setMessage({ type: 'success', text: 'Bio updated successfully.' });
       } else {
@@ -188,8 +188,8 @@ const Settings = () => {
       
       if (response.ok) {
         const data = await response.json();
-        const updatedUser = { ...userData, socialLinks: data.user.socialLinks };
-        localStorage.setItem('user', JSON.stringify(updatedUser));
+        setUserData(data.user);
+        localStorage.setItem('user', JSON.stringify(data.user));
         window.dispatchEvent(new Event('storage'));
         setMessage({ type: 'success', text: 'Social links updated successfully.' });
       } else {
