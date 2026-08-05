@@ -68,7 +68,7 @@ const Settings = () => {
   const [avatarSaving, setAvatarSaving] = useState(false);
   const [usernameSaving, setUsernameSaving] = useState(false);
   const [socialsSaving, setSocialsSaving] = useState(false);
-  const [message, setMessage] = useState({ type: '', text: '' });
+  const [message, setMessage] = useState({ username: '', bio: '', avatar: '', socials: '' });
 
   useEffect(() => {
     const fetchUserData = async () => {
@@ -114,7 +114,7 @@ const Settings = () => {
     if (username === userData.username) return;
 
     setUsernameSaving(true);
-    setMessage({ type: '', text: '' });
+    setMessage(prev => ({ ...prev, username: '' }));
 
     try {
       const response = await fetch('http://localhost:5000/api/auth/profile', {
@@ -131,22 +131,22 @@ const Settings = () => {
       if (data.success) {
         setUserData(data.user);
         dispatch(updateUser(data.user));
-        setMessage({ type: 'success', text: 'Username updated successfully.' });
+        setMessage(prev => ({ ...prev, username: 'Username updated successfully.' }));
       } else {
-        setMessage({ type: 'error', text: data.message || 'Failed to update username.' });
+        setMessage(prev => ({ ...prev, username: data.message || 'Failed to update username.' }));
       }
     } catch (error) {
       console.error('Error saving username:', error);
-      setMessage({ type: 'error', text: 'An error occurred.' });
+      setMessage(prev => ({ ...prev, username: 'An error occurred.' }));
     } finally {
       setUsernameSaving(false);
-      setTimeout(() => setMessage({ type: '', text: '' }), 3000);
+      setTimeout(() => setMessage(prev => ({ ...prev, username: '' })), 3000);
     }
   };
 
   const handleBioSave = async () => {
     setBioSaving(true);
-    setMessage({ type: '', text: '' });
+    setMessage(prev => ({ ...prev, bio: '' }));
     
     try {
       const response = await fetch('http://localhost:5000/api/auth/profile', {
@@ -163,22 +163,22 @@ const Settings = () => {
         // Update local user in localStorage to sync globally
         setUserData(data.user);
         dispatch(updateUser(data.user));
-        setMessage({ type: 'success', text: 'Bio updated successfully.' });
+        setMessage(prev => ({ ...prev, bio: 'Bio updated successfully.' }));
       } else {
-        setMessage({ type: 'error', text: 'Failed to update bio.' });
+        setMessage(prev => ({ ...prev, bio: 'Failed to update bio.' }));
       }
     } catch (error) {
       console.error('Error saving bio:', error);
-      setMessage({ type: 'error', text: 'An error occurred.' });
+      setMessage(prev => ({ ...prev, bio: 'An error occurred.' }));
     } finally {
       setBioSaving(false);
-      setTimeout(() => setMessage({ type: '', text: '' }), 3000);
+      setTimeout(() => setMessage(prev => ({ ...prev, bio: '' })), 3000);
     }
   };
 
   const handleAvatarSave = async () => {
     setAvatarSaving(true);
-    setMessage({ type: '', text: '' });
+    setMessage(prev => ({ ...prev, avatar: '' }));
     
     try {
       const response = await fetch('http://localhost:5000/api/auth/profile', {
@@ -194,22 +194,22 @@ const Settings = () => {
         const data = await response.json();
         setUserData(data.user);
         dispatch(updateUser(data.user));
-        setMessage({ type: 'success', text: 'Display picture updated successfully.' });
+        setMessage(prev => ({ ...prev, avatar: 'Display picture updated successfully.' }));
       } else {
-        setMessage({ type: 'error', text: 'Failed to update display picture.' });
+        setMessage(prev => ({ ...prev, avatar: 'Failed to update display picture.' }));
       }
     } catch (error) {
       console.error('Error saving avatar:', error);
-      setMessage({ type: 'error', text: 'An error occurred.' });
+      setMessage(prev => ({ ...prev, avatar: 'An error occurred.' }));
     } finally {
       setAvatarSaving(false);
-      setTimeout(() => setMessage({ type: '', text: '' }), 3000);
+      setTimeout(() => setMessage(prev => ({ ...prev, avatar: '' })), 3000);
     }
   };
 
   const handleSocialsSave = async () => {
     setSocialsSaving(true);
-    setMessage({ type: '', text: '' });
+    setMessage(prev => ({ ...prev, socials: '' }));
     
     try {
       const response = await fetch('http://localhost:5000/api/auth/profile', {
@@ -225,16 +225,16 @@ const Settings = () => {
         const data = await response.json();
         setUserData(data.user);
         dispatch(updateUser(data.user));
-        setMessage({ type: 'success', text: 'Social links updated successfully.' });
+        setMessage(prev => ({ ...prev, socials: 'Social links updated successfully.' }));
       } else {
-        setMessage({ type: 'error', text: 'Failed to update socials.' });
+        setMessage(prev => ({ ...prev, socials: 'Failed to update socials.' }));
       }
     } catch (error) {
       console.error('Error saving socials:', error);
-      setMessage({ type: 'error', text: 'An error occurred.' });
+      setMessage(prev => ({ ...prev, socials: 'An error occurred.' }));
     } finally {
       setSocialsSaving(false);
-      setTimeout(() => setMessage({ type: '', text: '' }), 3000);
+      setTimeout(() => setMessage(prev => ({ ...prev, socials: '' })), 3000);
     }
   };
 
@@ -271,13 +271,11 @@ const Settings = () => {
           dispatch(logout());
           navigate('/');
         } else {
-          setMessage({ type: 'error', text: 'Failed to delete account.' });
-          setTimeout(() => setMessage({ type: '', text: '' }), 3000);
+          alert('Failed to delete account.');
         }
       } catch (error) {
         console.error('Error deleting account:', error);
-        setMessage({ type: 'error', text: 'An error occurred.' });
-        setTimeout(() => setMessage({ type: '', text: '' }), 3000);
+        alert('An error occurred while deleting account.');
       }
     }
   };
@@ -338,6 +336,9 @@ const Settings = () => {
                   {usernameSaving ? 'Saving...' : 'Save'}
                 </button>
               </div>
+              {message.username && (
+                <p className={`mt-2 text-sm text-[#00ff88]`}>{message.username}</p>
+              )}
             </div>
 
             <div>
@@ -362,6 +363,9 @@ const Settings = () => {
                 </button>
               </div>
               <p className="text-xs text-gray-500 mt-2">Provide a direct link to an image (PNG, JPG, GIF).</p>
+              {message.avatar && (
+                <p className={`mt-2 text-sm text-[#00ff88]`}>{message.avatar}</p>
+              )}
             </div>
 
             <div>
@@ -386,10 +390,8 @@ const Settings = () => {
                   {bioSaving ? 'Saving...' : 'Save Bio'}
                 </button>
               </div>
-              {message.text && (
-                <p className={`mt-2 text-sm ${message.type === 'success' ? 'text-[#00ff88]' : 'text-[#ff0080]'}`}>
-                  {message.text}
-                </p>
+              {message.bio && (
+                <p className={`mt-2 text-sm text-[#00ff88]`}>{message.bio}</p>
               )}
             </div>
           </div>
@@ -466,6 +468,9 @@ const Settings = () => {
                 {socialsSaving ? 'Saving...' : 'Save Socials'}
               </button>
             </div>
+            {message.socials && (
+              <p className={`mt-2 text-sm text-[#00ff88]`}>{message.socials}</p>
+            )}
           </div>
         </div>
 
