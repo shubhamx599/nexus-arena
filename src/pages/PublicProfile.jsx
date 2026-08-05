@@ -187,20 +187,53 @@ const PublicProfile = () => {
                 <h3 className="font-orbitron font-bold text-sm tracking-wider text-gray-400 mb-6">SOCIALS</h3>
                 <div className="space-y-4">
                   {[
-                    { icon: <RiDiscordLine className="w-6 h-6 text-[#5865F2]" />, label: 'Discord', value: socials.discord },
-                    { icon: <RiTwitchLine className="w-6 h-6 text-[#9146FF]" />, label: 'Twitch', value: socials.twitch },
-                    { icon: <RiTwitterXLine className="w-6 h-6 text-white" />, label: 'X (Twitter)', value: socials.twitter },
-                  ].filter(s => s.value).map((s) => (
-                    <div key={s.label} className="flex items-center gap-4 bg-dark/30 p-3 rounded-lg border border-white/5 hover:border-white/10 transition-colors">
-                      <div className="p-2 bg-dark rounded-lg">
-                        {s.icon}
-                      </div>
-                      <div>
-                        <p className="text-xs text-gray-500 font-sans">{s.label}</p>
-                        <p className="text-sm font-sans text-gray-300 font-medium">{s.value}</p>
-                      </div>
-                    </div>
-                  ))}
+                    { icon: <RiDiscordLine className="w-6 h-6 text-[#5865F2]" />, label: 'Discord', value: socials.discord, type: 'copy' },
+                    { icon: <RiTwitchLine className="w-6 h-6 text-[#9146FF]" />, label: 'Twitch', value: socials.twitch, url: `https://twitch.tv/${socials.twitch.replace('https://twitch.tv/', '')}` },
+                    { icon: <RiTwitterXLine className="w-6 h-6 text-white" />, label: 'X (Twitter)', value: socials.twitter, url: `https://x.com/${socials.twitter.replace('https://x.com/', '').replace('@', '')}` },
+                  ].filter(s => s.value).map((s) => {
+                    const content = (
+                      <>
+                        <div className="p-2 bg-dark rounded-lg group-hover:scale-110 transition-transform">
+                          {s.icon}
+                        </div>
+                        <div>
+                          <p className="text-xs text-gray-500 font-sans">{s.label}</p>
+                          <p className="text-sm font-sans text-gray-300 font-medium group-hover:text-primary transition-colors">{s.value}</p>
+                        </div>
+                      </>
+                    );
+                    
+                    const commonClasses = "group flex items-center gap-4 bg-dark/30 p-3 rounded-lg border border-white/5 hover:border-primary/50 transition-colors w-full text-left cursor-pointer";
+
+                    if (s.type === 'copy') {
+                      return (
+                        <button 
+                          key={s.label} 
+                          className={commonClasses}
+                          onClick={() => {
+                            navigator.clipboard.writeText(s.value);
+                            alert(`${s.label} handle copied to clipboard!`);
+                          }}
+                          title={`Copy ${s.label} handle`}
+                        >
+                          {content}
+                        </button>
+                      );
+                    }
+
+                    return (
+                      <a 
+                        key={s.label} 
+                        href={s.url} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className={commonClasses}
+                        title={`Visit ${s.label} profile`}
+                      >
+                        {content}
+                      </a>
+                    );
+                  })}
                 </div>
               </div>
             </motion.div>
