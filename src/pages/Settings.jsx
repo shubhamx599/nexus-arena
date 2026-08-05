@@ -79,15 +79,16 @@ const Settings = () => {
         
         if (response.ok) {
           const data = await response.json();
-          setUserData(data);
-          setBio(data.bio || '');
-          setUsername(data.username || '');
-          setSocials(data.socialLinks || { instagram: '', youtube: '', twitter: '', facebook: '' });
-          if (data.settings) {
+          const fetchedUser = data.user;
+          setUserData(fetchedUser);
+          setBio(fetchedUser.bio || '');
+          setUsername(fetchedUser.username || '');
+          setSocials(fetchedUser.socialLinks || { instagram: '', youtube: '', twitter: '', facebook: '' });
+          if (fetchedUser.settings) {
             setSettings({
-              publicProfile: data.settings.publicProfile !== false,
-              showOnlineStatus: data.settings.showOnlineStatus !== false,
-              emailNotifications: data.settings.emailNotifications !== false
+              publicProfile: fetchedUser.settings.publicProfile !== false,
+              showOnlineStatus: fetchedUser.settings.showOnlineStatus !== false,
+              emailNotifications: fetchedUser.settings.emailNotifications !== false
             });
           }
         }
