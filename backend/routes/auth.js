@@ -68,7 +68,11 @@ router.post('/google', async (req, res) => {
         username: user.username,
         email: user.email,
         avatarUrl: user.avatarUrl,
-        role: user.role
+        bio: user.bio,
+        socialLinks: user.socialLinks,
+        settings: user.settings,
+        role: user.role,
+        createdAt: user.createdAt
       }
     });
 
@@ -82,7 +86,7 @@ router.post('/google', async (req, res) => {
 // @desc    Update user profile (e.g. username)
 // @access  Private
 router.put('/profile', auth, async (req, res) => {
-  const { username } = req.body;
+  const { username, bio, socialLinks } = req.body;
 
   try {
     const user = await User.findById(req.user.userId);
@@ -99,6 +103,16 @@ router.put('/profile', auth, async (req, res) => {
       user.username = username;
     }
 
+    if (bio !== undefined) {
+      user.bio = bio.substring(0, 200);
+    }
+
+    if (socialLinks) {
+      if (socialLinks.discord !== undefined) user.socialLinks.discord = socialLinks.discord;
+      if (socialLinks.twitch !== undefined) user.socialLinks.twitch = socialLinks.twitch;
+      if (socialLinks.twitter !== undefined) user.socialLinks.twitter = socialLinks.twitter;
+    }
+
     await user.save();
 
     res.status(200).json({
@@ -109,7 +123,11 @@ router.put('/profile', auth, async (req, res) => {
         username: user.username,
         email: user.email,
         avatarUrl: user.avatarUrl,
-        role: user.role
+        bio: user.bio,
+        socialLinks: user.socialLinks,
+        settings: user.settings,
+        role: user.role,
+        createdAt: user.createdAt
       }
     });
   } catch (error) {

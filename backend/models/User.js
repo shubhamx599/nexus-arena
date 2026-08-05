@@ -24,6 +24,21 @@ const userSchema = new mongoose.Schema({
     type: String,
     default: ''
   },
+  bio: {
+    type: String,
+    default: '',
+    maxlength: 200
+  },
+  socialLinks: {
+    discord: { type: String, default: '' },
+    twitch: { type: String, default: '' },
+    twitter: { type: String, default: '' }
+  },
+  settings: {
+    emailNotifications: { type: Boolean, default: true },
+    showOnlineStatus: { type: Boolean, default: true },
+    publicProfile: { type: Boolean, default: true }
+  },
   role: {
     type: String,
     enum: ['gamer', 'admin'],
